@@ -1,0 +1,158 @@
+
+-- FREEZE ENTITY
+-- Vynixu Entity Spawner V2
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local Player = Players.LocalPlayer
+
+-- Load Vynixu Spawner V2
+local Spawner = loadstring(game:HttpGet(
+    "https://raw.githubusercontent.com/RegularVynixu/Utilities/main/Doors/Entity%20Spawner/V2/Source.lua"
+))()
+
+-- Settings
+local ENTITY_NAME = "Silence"
+local ENTITY_SPEED = 125
+local MOVEMENT_THRESHOLD = 0.05
+
+local Active = false
+local MonitorConnection
+
+-- Create entity
+local Entity = Spawner.Create({
+
+    Entity = {
+        Name = Silence,
+        Asset = "rbxassetid://115424389747335",
+        HeightOffset = 0
+    },
+
+    Lights = {
+        Flicker = {
+            Enabled = true,
+            Duration = 5
+        },
+        Shatter = true,
+        Repair = false
+    },
+
+    Earthquake = {
+        Enabled = true
+    },
+
+    CameraShake = {
+        Enabled = true,
+        Range = 100,
+        Values = {1.5, 20, 0.1, 1}
+    },
+
+    Movement = {
+        Speed = ENTITY_SPEED,
+        Delay = 3,
+        Reversed = false
+    },
+
+    Rebounding = {
+        Enabled = false,
+        Type = "Ambush",
+        Min = 1,
+        Max = 1,
+        Delay = 2
+    },
+
+    -- Disable normal Rush damage
+    Damage = {
+        Enabled = false,
+        Range = 40,
+        Amount = 0
+    },
+
+    Crucifixion = {
+        Enabled = false,
+        Range = 40,
+        Resist = false,
+        Break = false
+    },
+
+    Death = {
+        Type = "Guiding",
+        Hints = {
+            "You moved.",
+            "You must stay still!",
+            "Freeze was watching you."
+        },
+        Cause = "Silence"
+    }
+})
+
+-- Start movement detection
+local function StartMonitoring()
+
+    if MonitorConnection then
+        MonitorConnection:Disconnect()
+    end
+
+    Active = true
+
+    local lastPosition = nil
+
+    MonitorConnection = RunService.Heartbeat:Connect(function()
+
+        if not Active then return end
+
+        local Character = Player.Character
+        if not Character then return end
+
+        local Humanoid = Character:FindFirstChildOfClass("Humanoid")
+        local Root = Character:FindFirstChild("HumanoidRootPart")
+
+        if not Humanoid or not Root then return end
+
+        if not lastPosition then
+            lastPosition = Root.Position
+            return
+        end
+
+        local distance = (Root.Position - lastPosition).Magnitude
+
+        if distance > MOVEMENT_THRESHOLD then
+            Active = false
+            Humanoid.Health = 0
+
+            MonitorConnection:Disconnect()
+            MonitorConnection = nil
+            return
+        end
+
+        lastPosition = Root.Position
+    end)
+end
+
+-- Stop movement detection
+local function StopMonitoring()
+
+    Active = false
+
+    if MonitorConnection then
+        MonitorConnection:Disconnect()
+        MonitorConnection = nil
+    end
+end
+
+-- Entity callbacks
+Entity:SetCallback("OnSpawned", function()
+    StartMonitoring()
+end)
+
+Entity:SetCallback("OnDespawning", function()
+    StopMonitoring()
+end)
+
+Entity:SetCallback("OnDespowned", function()
+    StopMonitoring()
+end)
+
+-- Run entity
+Entity:Run()
