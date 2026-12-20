@@ -1,0 +1,129 @@
+
+--[[
+    CARETAKER ENTITY
+    Model ID: 95572709801660
+    Mechanic: Detect, Chase, Damage
+]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local InsertService = game:GetService("InsertService")
+
+local MODEL_ID = "rbxassetid://95572709801660"
+local DETECTION_RANGE = 18
+local DAMAGE = 35
+local CHASE_SPEED = 65
+local DESPAWN_DISTANCE = 120
+
+local caretaker
+
+-- Load Caretaker
+local success, result = pcall(function()
+    return InsertService:LoadAsset(MODEL_ID)
+end)
+
+if not success then
+    warn("Caretaker failed to load:", result)
+    return
+end
+
+caretaker = result:GetChildren()[1]
+if not caretaker then
+    warn("Caretaker model is empty!")
+    result:Destroy()
+    return
+end
+
+caretaker.Parent = workspace
+result:Destroy()
+
+local root = caretaker:FindFirstChild("HumanoidRootPart")
+    or caretaker.PrimaryPart
+
+if not root then
+    warn("Caretaker needs a HumanoidRootPart or PrimaryPart!")
+    caretaker:Destroy()
+    return
+end
+
+caretaker.PrimaryPart = root
+root.Anchored = false
+
+-- Spawn position
+local character = Players.LocalPlayer.Character
+if not character or not character:FindFirstChild("HumanoidRootPart") then
+    warn("Player character not found!")
+    return
+end
+
+root.CFrame = character.HumanoidRootPart.CFrame * CFrame.new(0, 0, -35)
+
+-- Movement and detection
+local chasing = false
+local alive = true
+local hitCooldown = {}
+
+local connection
+connection = RunService.Heartbeat:Connect(function(dt)
+    if not alive or not caretaker.Parent then
+        connection:Disconnect()
+        return
+    end
+
+    local target
+    local shortestDistance = DETECTION_RANGE
+
+    for _, player in ipairs(Players:GetPlayers()) do
+        local char = player.Character
+        local hrp = char and char:FindFirstChild("HumanoidRootPart")
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+
+        if hrp and hum and hum.Health > 0 then
+            local distance = (hrp.Position - root.Position).Magnitude
+
+            if distance < shortestDistance then
+                shortestDistance = distance
+                target = player
+            end
+        end
+    end
+
+    if target then
+        chasing = true
+    end
+
+    if chasing and target then
+        local char = target.Character
+        local hrp = char and char:FindFirstChild("HumanoidRootPart")
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+
+        if hrp and hum then
+            local direction = (hrp.Position - root.Position)
+
+            if direction.Magnitude > 0 then
+                root.CFrame = CFrame.lookAt(
+                    root.Position,
+                    hrp.Position
+                ) + direction.Unit * CHASE_SPEED * dt
+            end
+
+            if direction.Magnitude < 5 then
+                if not hitCooldown[target] then
+                    hitCooldown[target] = true
+                    hum:TakeDamage(DAMAGE)
+
+                    task.delay(1, function()
+                        hitCooldown[target] = nil
+                    end)
+                end
+            end
+
+            if direction.Magnitude > DESPAWN_DISTANCE then
+                alive = false
+                caretaker:Destroy()
+            end
+        end
+    end
+end)
+
+print("Caretaker spawned successfully!")
