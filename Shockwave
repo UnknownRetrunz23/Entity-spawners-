@@ -7,7 +7,7 @@ local Spawner = loadstring(game:HttpGet("https://raw.githubusercontent.com/Regul
 local entity = Spawner:Create({
 	Entity = {
 		Name = "Shockwave",
-		Asset = "rbxassetid://88193821498982",
+		Asset = "rbxassetid://130560465408016",
 		HeightOffset = 0
 	},
 	Lights = {
