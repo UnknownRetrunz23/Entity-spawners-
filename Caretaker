@@ -9,7 +9,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local InsertService = game:GetService("InsertService")
 
-local MODEL_ID = "rbxassetid://95572709801660"
+local MODEL_ID = "rbxassetid://92637429418943"
 local DETECTION_RANGE = 18
 local DAMAGE = 35
 local CHASE_SPEED = 65
