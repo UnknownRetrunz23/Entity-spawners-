@@ -11,7 +11,7 @@ local Spawner = loadstring(game:HttpGet("https://raw.githubusercontent.com/Regul
 
 local entity = Spawner:Create({
 	Entity = {
-		Name = "Robbery",
+		Name = "C6ZA9Q1",
 		Asset = "rbxassetid://132502378714429",
 		HeightOffset = 0
 	},
@@ -56,9 +56,8 @@ local entity = Spawner:Create({
 	},
 	Death = {
 		Type = "Guiding",
-		Hints = {"인페르노는 멍청이입니다", "อินเฟอร์โนควรจะห่วยแตก", "[Припев]
-Эмалиррать", "Eøń"},
-		Cause = "Robbery"
+		Hints = {"Died to c6za9q1", "Its like ambush but the lights turn blue", "", ""},
+		Cause = "C6ZA9Q1"
 	}
 })
 
